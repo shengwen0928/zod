@@ -577,6 +577,27 @@ test("z.enum - native", () => {
 
   // numeric enums carry reverse-mapping keys; options lists only what parse accepts
   expect(z.enum(NumericEnum).options).toEqual([NumericEnum.A, NumericEnum.B]);
+
+  enum Dupes {
+    Red = "red",
+    Rouge = "red",
+    Blue = "blue",
+  }
+
+  // duplicate values are kept, in declaration order
+  expect(z.enum(Dupes).options).toEqual(["red", "red", "blue"]);
+
+  enum NegZero {
+    Neg = -0,
+    Zero = 0,
+    One = 1,
+  }
+
+  // -0 stays -0 instead of collapsing to +0
+  const negOptions = z.enum(NegZero).options;
+  expect(negOptions).toHaveLength(3);
+  expect(Object.is(negOptions[0], -0)).toBe(true);
+  expect(Object.is(z.parse(z.enum(NegZero), -0), -0)).toBe(true);
 });
 
 test("z.nativeEnum", () => {
